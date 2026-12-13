@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายการเช่ากล้องดิจิตอล (camera_rentals)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background-color: #f3f5f9;
+      color: #1f2937;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .header-title h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.35rem;
+      color: #0f172a;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .meta-pill {
+      background: #eef2ff;
+      color: #3730a3;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .btn-refresh {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-refresh:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-refresh:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+
+    /* แผงแสดง Error บนหน้าจอ */
+    .error-panel {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 5px solid #dc2626;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      color: #991b1b;
+    }
+
+    .error-panel.show {
+      display: block;
+    }
+
+    .error-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .error-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .error-close {
+      background: transparent;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .error-detail {
+      margin: 0 0 8px 0;
+      padding: 10px;
+      background: #ffffff;
+      border: 1px solid #fee2e2;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #7f1d1d;
+    }
+
+    .error-hint {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #7f1d1d;
+    }
+
+    /* กล่องตารางที่คุมไม่ให้ล้นจอ iPad */
+    .table-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    thead th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .muted {
+      color: #94a3b8;
+    }
+
+    .fee-danger {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    /* ป้ายสถานะ */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-yellow {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-gray {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .state-box {
+      padding: 36px 20px;
+      text-align: center;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    /* ปรับระยะให้เหมาะกับ iPad แนวนอน */
+    @media (max-width: 1180px) {
+      table {
+        font-size: 0.78rem;
+      }
+
+      thead th,
+      tbody td {
+        padding: 9px 7px;
+      }
+    }
+
+    /* แปลงตารางเป็นการ์ดอัตโนมัติบน iPad แนวตั้ง และมือถือ เพื่อให้ไม่ล้นจอเด็ดขาด */
+    @media (max-width: 900px) {
+      body {
+        padding: 12px;
+      }
+
+      .table-card {
+        background: transparent;
+        box-shadow: none;
+      }
+
+      .table-scroll {
+        overflow-x: visible;
+      }
+
+      table,
+      thead,
+      tbody,
+      th,
+      td,
+      tr {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border: 1px solid #e2e8f0;
+      }
+
+      tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px dashed #e2e8f0;
+        text-align: right;
+        font-size: 0.9rem;
+      }
+
+      tbody td:last-child {
+        border-bottom: none;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #475569;
+        text-align: left;
+        flex-shrink: 0;
+      }
+
+      .num,
+      .nowrap {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-title">
+        <h1>ระบบเช่ากล้องดิจิตอล</h1>
+        <div class="header-meta">
+          <span>ตาราง: <strong id="table-name-label">camera_rentals</strong></span>
+          <span class="meta-pill" id="record-count">กำลังโหลด...</span>
+        </div>
+      </div>
+      <button type="button" class="btn-refresh" id="refresh-btn">รีเฟรชข้อมูล</button>
+    </header>
+
+    <!-- แผงแสดง Error บนหน้าจอ -->
+    <section class="error-panel" id="error-panel" role="alert" aria-live="polite">
+      <div class="error-header">
+        <span class="error-title" id="error-title">เกิดข้อผิดพลาดในการโหลดข้อมูล</span>
+        <button type="button" class="error-close" id="error-close-btn">ปิด</button>
+      </div>
+      <pre class="error-detail" id="error-detail"></pre>
+      <p class="error-hint" id="error-hint"></p>
+    </section>
+
+    <!-- ตารางแสดงข้อมูล -->
+    <main class="table-card">
+      <div class="table-scroll">
+        <div class="state-box" id="state-box">กำลังเชื่อมต่อฐานข้อมูล Supabase...</div>
+        <table id="rental-table" style="display: none;">
+          <thead>
+            <tr>
+              <th>รหัส</th>
+              <th>ผู้เช่า</th>
+              <th>เบอร์โทร</th>
+              <th>รุ่นกล้อง</th>
+              <th class="num">ค่าเช่า (฿)</th>
+              <th class="num">มัดจำ (฿)</th>
+              <th>การชำระเงิน</th>
+              <th>วันรับกล้อง</th>
+              <th>กำหนดคืน</th>
+              <th>วันคืนจริง</th>
+              <th class="num">ค่าปรับ (฿)</th>
+              <th>สถานะเช่า</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ตั้งค่าการเชื่อมต่อ Supabase (ใช้ตาราง camera_rentals จากขั้นตอนก่อนหน้า)
+    // หากเปลี่ยนชื่อตาราง สามารถแก้ค่า TABLE_NAME ด้านล่างได้ทันที
+    // =========================================================================
+    const SUPABASE_REST_URL = 'https://zisigaspozuxdegbpwgs.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_1KFDRxFJVj9YluvxRLA4UQ_oag4jIdU';
+    const TABLE_NAME = 'camera_rentals';
+
+    const tableNameLabel = document.getElementById('table-name-label');
+    const recordCountEl = document.getElementById('record-count');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const errorPanel = document.getElementById('error-panel');
+    const errorTitle = document.getElementById('error-title');
+    const errorDetail = document.getElementById('error-detail');
+    const errorHint = document.getElementById('error-hint');
+    const errorCloseBtn = document.getElementById('error-close-btn');
+    const stateBox = document.getElementById('state-box');
+    const rentalTable = document.getElementById('rental-table');
+    const tableBody = document.getElementById('table-body');
+
+    tableNameLabel.textContent = TABLE_NAME;
+
+    function showError(title, detail, hint) {
+      errorTitle.textContent = title;
+      errorDetail.textContent = detail;
+      errorHint.textContent = hint || '';
+      errorPanel.classList.add('show');
+    }
+
+    function hideError() {
+      errorPanel.classList.remove('show');
+    }
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMoney(value) {
+      const num = Number(value);
+      if (value === null || value === undefined || Number.isNaN(num)) {
+        return '-';
+      }
+      return num.toLocaleString('th-TH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatDateTime(value) {
+      if (!value) return '<span class="muted">ยังไม่คืน</span>';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return escapeHtml(value);
+      }
+      return date.toLocaleString('th-TH', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function renderPaymentBadge(status) {
+      const text = escapeHtml(status || '-');
+      let cls = 'badge-gray';
+      if (status === 'ชำระแล้ว') cls = 'badge-blue';
+      else if (status === 'คืนมัดจำแล้ว') cls = 'badge-green';
+      else if (status === 'รอชำระ') cls = 'badge-yellow';
+      return `<span class="badge ${cls}">${text}</span>`;
+    }
+
+    function renderRentalBadge(status) {
+      const text = escapeHtml(status || '-');
+      let cls = 'badge-gray';
+      if (status === 'กำลังเช่า') cls = 'badge-blue';
+      else if (status === 'คืนแล้ว') cls = 'badge-green';
+      else if (status === 'เกินกำหนด') cls = 'badge-red';
+      return `<span class="badge ${cls}">${text}</span>`;
+    }
+
+    function renderRows(rows) {
+      tableBody.innerHTML = '';
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        rentalTable.style.display = 'none';
+        stateBox.style.display = 'block';
+        stateBox.innerHTML =
+          'ไม่พบข้อมูลในตาราง <strong>' + escapeHtml(TABLE_NAME) + '</strong><br>' +
+          '<small>หากมีข้อมูลใน Supabase แล้วแต่หน้านี้ว่างเปล่า กรุณาตรวจสอบสิทธิ์ Row Level Security (RLS Policy) ให้ role <code>anon</code> สามารถ SELECT ได้</small>';
+        recordCountEl.textContent = 'ทั้งหมด 0 รายการ';
+        return;
+      }
+
+      const html = rows.map(function (row) {
+        const lateFeeNum = Number(row.late_fee || 0);
+        const lateFeeClass = lateFeeNum > 0 ? 'num fee-danger' : 'num';
+
+        return `
+          <tr>
+            <td data-label="รหัส" class="nowrap">#${escapeHtml(row.rental_id)}</td>
+            <td data-label="ผู้เช่า"><strong>${escapeHtml(row.customer_name)}</strong></td>
+            <td data-label="เบอร์โทร" class="nowrap">${escapeHtml(row.customer_phone)}</td>
+            <td data-label="รุ่นกล้อง">${escapeHtml(row.camera_model)}</td>
+            <td data-label="ค่าเช่า (฿)" class="num">${formatMoney(row.rental_price)}</td>
+            <td data-label="มัดจำ (฿)" class="num">${formatMoney(row.deposit_amount)}</td>
+            <td data-label="การชำระเงิน">${renderPaymentBadge(row.payment_status)}</td>
+            <td data-label="วันรับกล้อง" class="nowrap">${formatDateTime(row.rent_start_date)}</td>
+            <td data-label="กำหนดคืน" class="nowrap">${formatDateTime(row.due_date)}</td>
+            <td data-label="วันคืนจริง" class="nowrap">${formatDateTime(row.actual_return_date)}</td>
+            <td data-label="ค่าปรับ (฿)" class="${lateFeeClass}">${formatMoney(row.late_fee)}</td>
+            <td data-label="สถานะเช่า">${renderRentalBadge(row.rental_status)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tableBody.innerHTML = html;
+      stateBox.style.display = 'none';
+      rentalTable.style.display = 'table';
+      recordCountEl.textContent = `ทั้งหมด ${rows.length} รายการ`;
+    }
+
+    async function loadRentals() {
+      hideError();
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'กำลังโหลด...';
+      recordCountEl.textContent = 'กำลังโหลด...';
+
+      if (tableBody.children.length === 0) {
+        rentalTable.style.display = 'none';
+        stateBox.style.display = 'block';
+        stateBox.textContent = 'กำลังดึงข้อมูลจาก Supabase...';
+      }
+
+      const baseUrl = SUPABASE_REST_URL.replace(/\/+$/, '');
+      const endpoint = `${baseUrl}/${encodeURIComponent(TABLE_NAME)}?select=*&order=rental_id.asc`;
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Accept': 'application/json'
+          }
+        });
+
+        const rawText = await response.text();
+        let parsedData = null;
+
+        try {
+          parsedData = rawText ? JSON.parse(rawText) : null;
+        } catch (parseErr) {
+          parsedData = null;
+        }
+
+        if (!response.ok) {
+          const serverMsg = parsedData && (parsedData.message || parsedData.error)
+            ? JSON.stringify(parsedData, null, 2)
+            : (rawText || response.statusText);
+
+          showError(
+            `โหลดข้อมูลไม่สำเร็จ (HTTP ${response.status})`,
+            `URL: ${endpoint}\n\nรายละเอียดจากเซิร์ฟเวอร์:\n${serverMsg}`,
+            'แนวทางตรวจสอบ: 1) ชื่อตาราง camera_rentals ตรงกับใน Supabase หรือไม่  2) คีย์สาธารณะถูกต้องหรือไม่  3) เปิดสิทธิ์ SELECT ใน Row Level Security (RLS) แล้วหรือยัง'
+          );
+
+          rentalTable.style.display = 'none';
+          stateBox.style.display = 'block';
+          stateBox.textContent = 'ไม่สามารถแสดงข้อมูลได้ โปรดดูรายละเอียดในแผง Error ด้านบน';
+          recordCountEl.textContent = 'โหลดไม่สำเร็จ';
+          return;
+        }
+
+        if (!Array.isArray(parsedData)) {
+          throw new Error('ข้อมูลที่ได้รับจากเซิร์ฟเวอร์ไม่ใช่รูปแบบรายการ (JSON Array)');
+        }
+
+        renderRows(parsedData);
+      } catch (err) {
+        showError(
+          'ไม่สามารถเชื่อมต่อ Supabase ได้',
+          `URL: ${endpoint}\n\nข้อผิดพลาด: ${err.message || err}`,
+          'แนวทางตรวจสอบ: ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต, URL โปรเจกต์ หรือเปิดไฟล์ผ่านเว็บเซิร์ฟเวอร์/เบราว์เซอร์ที่อนุญาตการเรียก API'
+        );
+
+        rentalTable.style.display = 'none';
+        stateBox.style.display = 'block';
+        stateBox.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ โปรดดูรายละเอียดในแผง Error ด้านบน';
+        recordCountEl.textContent = 'เชื่อมต่อไม่ได้';
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'รีเฟรชข้อมูล';
+      }
+    }
+
+    refreshBtn.addEventListener('click', loadRentals);
+    errorCloseBtn.addEventListener('click', hideError);
+
+    // โหลดข้อมูลทันทีเมื่อเปิดหน้าเว็บ
+    loadRentals();
+  </script>
+</body>
+</html>
