@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบเช่ากล้องดิจิตอล (camera_rentals)</title>
+  <title>Admin - จัดการรุ่นกล้องดิจิตอล</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -19,7 +19,7 @@
 
     .container {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
@@ -29,33 +29,21 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      background: #ffffff;
+      background: #0f172a;
+      color: #ffffff;
       padding: 16px 20px;
       border-radius: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       margin-bottom: 16px;
     }
 
-    .header-title h1 {
+    .header h1 {
       margin: 0 0 4px 0;
-      font-size: 1.35rem;
-      color: #0f172a;
+      font-size: 1.3rem;
     }
 
-    .header-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .header-sub {
       font-size: 0.85rem;
-      color: #64748b;
-    }
-
-    .meta-pill {
-      background: #eef2ff;
-      color: #3730a3;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-weight: 600;
+      color: #cbd5e1;
     }
 
     .header-actions {
@@ -67,7 +55,7 @@
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
@@ -75,18 +63,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      transition: opacity 0.15s ease;
     }
 
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: #2563eb; color: #ffffff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-dark { background: #0f172a; color: #ffffff; }
-    .btn-dark:hover { background: #1e293b; }
-    .btn-success { background: #16a34a; color: #ffffff; }
-    .btn-success:hover { background: #15803d; }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* แผงแจ้งเตือน */
+    .btn-primary { background: #2563eb; color: #ffffff; }
+    .btn-secondary { background: #334155; color: #ffffff; }
+    .btn-success { background: #16a34a; color: #ffffff; }
+    .btn-warning { background: #eab308; color: #1f2937; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* แผง Error และ Success */
     .alert-panel {
       display: none;
       border-radius: 12px;
@@ -114,7 +104,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 6px;
       font-weight: 700;
     }
@@ -124,13 +114,13 @@
       border: 1px solid currentColor;
       color: inherit;
       border-radius: 6px;
-      padding: 3px 10px;
+      padding: 2px 9px;
       font-size: 0.8rem;
       cursor: pointer;
     }
 
     .error-detail {
-      margin: 6px 0 8px 0;
+      margin: 6px 0 0 0;
       padding: 10px;
       background: #ffffff;
       border: 1px solid #fee2e2;
@@ -141,10 +131,7 @@
       word-break: break-word;
     }
 
-    .error-hint { margin: 0; font-size: 0.85rem; }
-
-    /* กล่องฟอร์มบันทึกการเช่า */
-    .form-card {
+    .card {
       background: #ffffff;
       border-radius: 14px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
@@ -152,7 +139,7 @@
       margin-bottom: 16px;
     }
 
-    .form-card h2 {
+    .card h2 {
       margin: 0 0 14px 0;
       font-size: 1.08rem;
       color: #0f172a;
@@ -160,8 +147,9 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
+      align-items: end;
     }
 
     .form-group label {
@@ -189,45 +177,8 @@
       border-color: #2563eb;
     }
 
-    /* แถบสรุปยอดอัตโนมัติ */
-    .auto-summary {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 14px;
-      padding: 12px 16px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-    }
-
-    .summary-items {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.9rem;
-      color: #334155;
-    }
-
-    .summary-items strong {
-      color: #0f172a;
-      font-size: 1rem;
-    }
-
-    /* กล่องตารางที่ไม่ล้นจอ iPad */
-    .table-card {
-      width: 100%;
-      background: #ffffff;
-      border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-      overflow: hidden;
-    }
-
     .table-scroll {
       width: 100%;
-      max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -235,7 +186,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
     }
 
     thead th {
@@ -243,7 +194,7 @@
       color: #334155;
       font-weight: 700;
       text-align: left;
-      padding: 12px 10px;
+      padding: 11px 10px;
       border-bottom: 2px solid #e2e8f0;
       white-space: nowrap;
     }
@@ -251,8 +202,7 @@
     tbody td {
       padding: 11px 10px;
       border-bottom: 1px solid #f1f5f9;
-      vertical-align: top;
-      word-break: break-word;
+      vertical-align: middle;
     }
 
     tbody tr:hover { background: #f8fafc; }
@@ -263,13 +213,16 @@
       white-space: nowrap;
     }
 
-    .nowrap { white-space: nowrap; }
-    .muted { color: #94a3b8; }
-    .fee-danger { color: #dc2626; font-weight: 700; }
+    .actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
 
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
@@ -277,47 +230,35 @@
     }
 
     .badge-green { background: #dcfce7; color: #166534; }
-    .badge-blue { background: #dbeafe; color: #1e40af; }
-    .badge-yellow { background: #fef9c3; color: #854d0e; }
     .badge-red { background: #fee2e2; color: #991b1b; }
-    .badge-gray { background: #e2e8f0; color: #334155; }
 
     .state-box {
-      padding: 36px 20px;
+      padding: 28px 16px;
       text-align: center;
       color: #64748b;
-      font-size: 0.95rem;
     }
 
-    @media (max-width: 1180px) {
-      table { font-size: 0.78rem; }
-      thead th, tbody td { padding: 9px 7px; }
-    }
-
-    /* แปลงตารางเป็นการ์ดอัตโนมัติบน iPad แนวตั้ง และมือถือ */
-    @media (max-width: 900px) {
-      body { padding: 12px; }
-      .table-card { background: transparent; box-shadow: none; }
-      .table-scroll { overflow-x: visible; }
-      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+    /* แปลงตารางเป็นการ์ดบน iPad แนวตั้ง / มือถือ */
+    @media (max-width: 820px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+      }
       thead { display: none; }
       tbody tr {
-        background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        padding: 12px 14px;
-        margin-bottom: 12px;
         border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
       }
       tbody td {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         gap: 12px;
         padding: 7px 0;
         border-bottom: 1px dashed #e2e8f0;
         text-align: right;
-        font-size: 0.9rem;
       }
       tbody td:last-child { border-bottom: none; }
       tbody td::before {
@@ -325,148 +266,115 @@
         font-weight: 700;
         color: #475569;
         text-align: left;
-        flex-shrink: 0;
       }
-      .num, .nowrap { white-space: normal; }
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="header">
-      <div class="header-title">
-        <h1>ระบบเช่ากล้องดิจิตอล</h1>
-        <div class="header-meta">
-          <span>ตาราง: <strong>camera_rentals</strong></span>
-          <span class="meta-pill" id="record-count">กำลังโหลด...</span>
-        </div>
+      <div>
+        <h1>หน้าจัดการหลังบ้าน (Admin)</h1>
+        <div class="header-sub">จัดการแคตตาล็อกรุ่นกล้อง ราคาเช่าต่อวัน และเงินมัดจำ (ตาราง: cameras)</div>
       </div>
       <div class="header-actions">
-        <a href="admin.html" class="btn btn-dark">หน้า Admin (จัดการรุ่นกล้อง)</a>
-        <button type="button" class="btn btn-primary" id="refresh-btn">รีเฟรชข้อมูล</button>
+        <a href="index.html" class="btn btn-secondary">กลับหน้าเช่ากล้อง</a>
+        <button type="button" class="btn btn-primary" id="refresh-btn">รีเฟรช</button>
       </div>
     </header>
 
     <!-- แผงแสดง Error -->
-    <section class="alert-panel error-panel" id="error-panel" role="alert" aria-live="polite">
+    <section class="alert-panel error-panel" id="error-panel" role="alert">
       <div class="alert-header">
         <span id="error-title">เกิดข้อผิดพลาด</span>
         <button type="button" class="alert-close" id="error-close-btn">ปิด</button>
       </div>
       <pre class="error-detail" id="error-detail"></pre>
-      <p class="error-hint" id="error-hint"></p>
     </section>
 
     <!-- แผงแจ้งเตือนสำเร็จ -->
     <section class="alert-panel success-panel" id="success-panel" role="status">
       <div class="alert-header">
-        <span id="success-message">บันทึกการเช่าเรียบร้อยแล้ว</span>
+        <span id="success-message">บันทึกข้อมูลสำเร็จ</span>
         <button type="button" class="alert-close" id="success-close-btn">ปิด</button>
       </div>
     </section>
 
-    <!-- ฟอร์มบันทึกการเช่าใหม่ (กรอกเฉพาะข้อมูลที่จำเป็น) -->
-    <section class="form-card">
-      <h2>ทำรายการเช่ากล้องใหม่</h2>
-      <form id="rental-form">
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="customer-name">ชื่อ-นามสกุลผู้เช่า *</label>
-            <input type="text" id="customer-name" placeholder="เช่น ธีรภัทร รักถ่ายภาพ" required />
-          </div>
-          <div class="form-group">
-            <label for="customer-phone">เบอร์โทรศัพท์ *</label>
-            <input type="tel" id="customer-phone" placeholder="เช่น 0812345678" required />
-          </div>
-          <div class="form-group">
-            <label for="camera-select">เลือกรุ่นกล้อง (จากที่ Admin กำหนด) *</label>
-            <select id="camera-select" required>
-              <option value="">-- กำลังโหลดรุ่นกล้อง... --</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="rent-start">วันเวลารับกล้อง *</label>
-            <input type="datetime-local" id="rent-start" required />
-          </div>
-          <div class="form-group">
-            <label for="due-date">วันเวลากำหนดคืน *</label>
-            <input type="datetime-local" id="due-date" required />
-          </div>
+    <!-- ฟอร์มเพิ่มรุ่นกล้องใหม่ -->
+    <section class="card">
+      <h2>เพิ่มรุ่นกล้องใหม่</h2>
+      <form id="add-camera-form" class="form-grid">
+        <div class="form-group">
+          <label for="camera-model">ชื่อรุ่นกล้อง *</label>
+          <input type="text" id="camera-model" placeholder="เช่น Sony ZV-E10 II" required />
         </div>
-
-        <div class="auto-summary">
-          <div class="summary-items">
-            <span>ระยะเวลา: <strong id="calc-days">1 วัน</strong></span>
-            <span>ค่าเช่ารวม: <strong id="calc-rental">0.00 ฿</strong></span>
-            <span>เงินมัดจำ: <strong id="calc-deposit">0.00 ฿</strong></span>
-          </div>
-          <button type="submit" class="btn btn-success" id="submit-rental-btn">บันทึกรายการเช่า</button>
+        <div class="form-group">
+          <label for="daily-price">ราคาเช่าต่อวัน (บาท) *</label>
+          <input type="number" id="daily-price" min="0" step="0.01" placeholder="เช่น 550" required />
+        </div>
+        <div class="form-group">
+          <label for="deposit-amount">เงินมัดจำ (บาท) *</label>
+          <input type="number" id="deposit-amount" min="0" step="0.01" placeholder="เช่น 2000" required />
+        </div>
+        <div class="form-group">
+          <label for="is-available">สถานะเริ่มต้น</label>
+          <select id="is-available">
+            <option value="true">เปิดให้เช่า</option>
+            <option value="false">ปิดชั่วคราว</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <button type="submit" class="btn btn-success" id="submit-btn" style="width: 100%;">+ เพิ่มรุ่นกล้อง</button>
         </div>
       </form>
     </section>
 
-    <!-- ตารางแสดงรายการเช่าทั้งหมด -->
-    <main class="table-card">
+    <!-- ตารางรายการกล้องทั้งหมด -->
+    <section class="card">
+      <h2>รายการรุ่นกล้องในระบบ (<span id="camera-count">0</span> รุ่น)</h2>
       <div class="table-scroll">
-        <div class="state-box" id="state-box">กำลังเชื่อมต่อฐานข้อมูล Supabase...</div>
-        <table id="rental-table" style="display: none;">
+        <div class="state-box" id="state-box">กำลังโหลดรายการรุ่นกล้อง...</div>
+        <table id="camera-table" style="display: none;">
           <thead>
             <tr>
               <th>รหัส</th>
-              <th>ผู้เช่า</th>
-              <th>เบอร์โทร</th>
-              <th>รุ่นกล้อง</th>
-              <th class="num">ค่าเช่า (฿)</th>
+              <th>ชื่อรุ่นกล้อง</th>
+              <th class="num">ราคา/วัน (฿)</th>
               <th class="num">มัดจำ (฿)</th>
-              <th>การชำระเงิน</th>
-              <th>วันรับกล้อง</th>
-              <th>กำหนดคืน</th>
-              <th>วันคืนจริง</th>
-              <th class="num">ค่าปรับ (฿)</th>
-              <th>สถานะเช่า</th>
+              <th>สถานะ</th>
+              <th class="num">จัดการ</th>
             </tr>
           </thead>
-          <tbody id="table-body"></tbody>
+          <tbody id="camera-tbody"></tbody>
         </table>
       </div>
-    </main>
+    </section>
   </div>
 
   <script>
     const SUPABASE_REST_URL = 'https://zisigaspozuxdegbpwgs.supabase.co/rest/v1/';
     const SUPABASE_KEY = 'sb_publishable_1KFDRxFJVj9YluvxRLA4UQ_oag4jIdU';
-    const RENTALS_TABLE = 'camera_rentals';
     const CAMERAS_TABLE = 'cameras';
 
     const baseUrl = SUPABASE_REST_URL.replace(/\/+$/, '');
-    let availableCameras = [];
 
-    const recordCountEl = document.getElementById('record-count');
-    const refreshBtn = document.getElementById('refresh-btn');
     const errorPanel = document.getElementById('error-panel');
     const errorTitle = document.getElementById('error-title');
     const errorDetail = document.getElementById('error-detail');
-    const errorHint = document.getElementById('error-hint');
     const successPanel = document.getElementById('success-panel');
     const successMessage = document.getElementById('success-message');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const addForm = document.getElementById('add-camera-form');
+    const submitBtn = document.getElementById('submit-btn');
     const stateBox = document.getElementById('state-box');
-    const rentalTable = document.getElementById('rental-table');
-    const tableBody = document.getElementById('table-body');
+    const cameraTable = document.getElementById('camera-table');
+    const cameraTbody = document.getElementById('camera-tbody');
+    const cameraCount = document.getElementById('camera-count');
 
-    const rentalForm = document.getElementById('rental-form');
-    const cameraSelect = document.getElementById('camera-select');
-    const rentStartInput = document.getElementById('rent-start');
-    const dueDateInput = document.getElementById('due-date');
-    const calcDaysEl = document.getElementById('calc-days');
-    const calcRentalEl = document.getElementById('calc-rental');
-    const calcDepositEl = document.getElementById('calc-deposit');
-    const submitRentalBtn = document.getElementById('submit-rental-btn');
-
-    function showError(title, detail, hint) {
+    function showError(title, detail) {
       successPanel.classList.remove('show');
       errorTitle.textContent = title;
       errorDetail.textContent = detail;
-      errorHint.textContent = hint || '';
       errorPanel.classList.add('show');
     }
 
@@ -488,242 +396,154 @@
 
     function formatMoney(value) {
       const num = Number(value);
-      if (value === null || value === undefined || Number.isNaN(num)) return '-';
+      if (Number.isNaN(num)) return '-';
       return num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function formatDateTime(value) {
-      if (!value) return '<span class="muted">ยังไม่คืน</span>';
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return escapeHtml(value);
-      return date.toLocaleString('th-TH', {
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit'
-      });
-    }
+    async function apiRequest(path, options = {}) {
+      const endpoint = `${baseUrl}/${path}`;
+      const headers = Object.assign({
+        'apikey': SUPABASE_KEY,
+        'Accept': 'application/json'
+      }, options.headers || {});
 
-    // ตั้งค่าวันรับกล้องเป็นเวลาปัจจุบัน และกำหนดคืนเป็นวันพรุ่งนี้
-    function setDefaultDates() {
-      const now = new Date();
-      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-      const toLocalInput = (d) => {
-        const pad = (n) => String(n).padStart(2, '0');
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      };
-      rentStartInput.value = toLocalInput(now);
-      dueDateInput.value = toLocalInput(tomorrow);
-    }
+      const response = await fetch(endpoint, Object.assign({}, options, { headers }));
+      const rawText = await response.text();
+      let data = null;
+      try { data = rawText ? JSON.parse(rawText) : null; } catch (_) {}
 
-    function calculatePricing() {
-      const selectedModel = cameraSelect.value;
-      const cam = availableCameras.find((c) => c.camera_model === selectedModel);
-
-      let days = 1;
-      if (rentStartInput.value && dueDateInput.value) {
-        const start = new Date(rentStartInput.value);
-        const end = new Date(dueDateInput.value);
-        const diffMs = end - start;
-        if (diffMs > 0) {
-          days = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
-        }
+      if (!response.ok) {
+        const msg = data ? JSON.stringify(data, null, 2) : (rawText || response.statusText);
+        throw new Error(`HTTP ${response.status}\nURL: ${endpoint}\n\n${msg}`);
       }
-
-      const dailyPrice = cam ? Number(cam.daily_price) : 0;
-      const deposit = cam ? Number(cam.deposit_amount) : 0;
-      const totalRental = dailyPrice * days;
-
-      calcDaysEl.textContent = `${days} วัน`;
-      calcRentalEl.textContent = `${formatMoney(totalRental)} ฿`;
-      calcDepositEl.textContent = `${formatMoney(deposit)} ฿`;
-
-      return { days, totalRental, deposit };
+      return data;
     }
 
-    function renderPaymentBadge(status) {
-      const text = escapeHtml(status || '-');
-      let cls = 'badge-gray';
-      if (status === 'ชำระแล้ว') cls = 'badge-blue';
-      else if (status === 'คืนมัดจำแล้ว') cls = 'badge-green';
-      else if (status === 'รอชำระ') cls = 'badge-yellow';
-      return `<span class="badge ${cls}">${text}</span>`;
-    }
-
-    function renderRentalBadge(status) {
-      const text = escapeHtml(status || '-');
-      let cls = 'badge-gray';
-      if (status === 'กำลังเช่า') cls = 'badge-blue';
-      else if (status === 'คืนแล้ว') cls = 'badge-green';
-      else if (status === 'เกินกำหนด') cls = 'badge-red';
-      return `<span class="badge ${cls}">${text}</span>`;
-    }
-
-    async function loadCameraOptions() {
-      const endpoint = `${baseUrl}/${CAMERAS_TABLE}?select=*&is_available=eq.true&order=camera_id.asc`;
+    async function loadCameras() {
+      errorPanel.classList.remove('show');
+      refreshBtn.disabled = true;
       try {
-        const response = await fetch(endpoint, {
-          headers: { 'apikey': SUPABASE_KEY, 'Accept': 'application/json' }
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(JSON.stringify(data, null, 2));
-
-        availableCameras = Array.isArray(data) ? data : [];
-
-        if (availableCameras.length === 0) {
-          cameraSelect.innerHTML = '<option value="">-- ไม่มีรุ่นกล้องที่เปิดให้เช่า (ไปเพิ่มที่หน้า Admin) --</option>';
-        } else {
-          cameraSelect.innerHTML =
-            '<option value="">-- กรุณาเลือกรุ่นกล้อง --</option>' +
-            availableCameras.map((cam) =>
-              `<option value="${escapeHtml(cam.camera_model)}">${escapeHtml(cam.camera_model)} (วันละ ${formatMoney(cam.daily_price)} ฿ | มัดจำ ${formatMoney(cam.deposit_amount)} ฿)</option>`
-            ).join('');
-        }
-        calculatePricing();
+        const rows = await apiRequest(`${CAMERAS_TABLE}?select=*&order=camera_id.asc`);
+        renderCameras(rows || []);
       } catch (err) {
-        cameraSelect.innerHTML = '<option value="">-- โหลดรุ่นกล้องไม่สำเร็จ --</option>';
-        showError('โหลดรายการรุ่นกล้องสำหรับ Dropdown ไม่สำเร็จ', `URL: ${endpoint}\n\n${err.message}`, 'ตรวจสอบว่าสร้างตาราง cameras และรัน GRANT SELECT แล้ว');
+        showError('โหลดรายการกล้องไม่สำเร็จ', err.message);
+        cameraTable.style.display = 'none';
+        stateBox.style.display = 'block';
+        stateBox.textContent = 'ไม่สามารถโหลดข้อมูลได้ โปรดดูรายละเอียดในแผง Error ด้านบน';
+      } finally {
+        refreshBtn.disabled = false;
       }
     }
 
-    function renderRows(rows) {
-      tableBody.innerHTML = '';
-      if (!Array.isArray(rows) || rows.length === 0) {
-        rentalTable.style.display = 'none';
+    function renderCameras(rows) {
+      cameraCount.textContent = rows.length;
+      if (rows.length === 0) {
+        cameraTable.style.display = 'none';
         stateBox.style.display = 'block';
-        stateBox.textContent = 'ยังไม่มีรายการเช่าในตาราง camera_rentals';
-        recordCountEl.textContent = 'ทั้งหมด 0 รายการ';
+        stateBox.textContent = 'ยังไม่มีรุ่นกล้องในระบบ กรุณาเพิ่มรุ่นกล้องด้านบน';
         return;
       }
 
-      tableBody.innerHTML = rows.map(function (row) {
-        const lateFeeNum = Number(row.late_fee || 0);
-        const lateFeeClass = lateFeeNum > 0 ? 'num fee-danger' : 'num';
+      cameraTbody.innerHTML = rows.map(function (cam) {
+        const isAvail = Boolean(cam.is_available);
+        const badge = isAvail
+          ? '<span class="badge badge-green">เปิดให้เช่า</span>'
+          : '<span class="badge badge-red">ปิดชั่วคราว</span>';
 
         return `
           <tr>
-            <td data-label="รหัส" class="nowrap">#${escapeHtml(row.rental_id)}</td>
-            <td data-label="ผู้เช่า"><strong>${escapeHtml(row.customer_name)}</strong></td>
-            <td data-label="เบอร์โทร" class="nowrap">${escapeHtml(row.customer_phone)}</td>
-            <td data-label="รุ่นกล้อง">${escapeHtml(row.camera_model)}</td>
-            <td data-label="ค่าเช่า (฿)" class="num">${formatMoney(row.rental_price)}</td>
-            <td data-label="มัดจำ (฿)" class="num">${formatMoney(row.deposit_amount)}</td>
-            <td data-label="การชำระเงิน">${renderPaymentBadge(row.payment_status)}</td>
-            <td data-label="วันรับกล้อง" class="nowrap">${formatDateTime(row.rent_start_date)}</td>
-            <td data-label="กำหนดคืน" class="nowrap">${formatDateTime(row.due_date)}</td>
-            <td data-label="วันคืนจริง" class="nowrap">${formatDateTime(row.actual_return_date)}</td>
-            <td data-label="ค่าปรับ (฿)" class="${lateFeeClass}">${formatMoney(row.late_fee)}</td>
-            <td data-label="สถานะเช่า">${renderRentalBadge(row.rental_status)}</td>
+            <td data-label="รหัส">#${escapeHtml(cam.camera_id)}</td>
+            <td data-label="ชื่อรุ่นกล้อง"><strong>${escapeHtml(cam.camera_model)}</strong></td>
+            <td data-label="ราคา/วัน (฿)" class="num">${formatMoney(cam.daily_price)}</td>
+            <td data-label="มัดจำ (฿)" class="num">${formatMoney(cam.deposit_amount)}</td>
+            <td data-label="สถานะ">${badge}</td>
+            <td data-label="จัดการ">
+              <div class="actions-cell">
+                <button type="button" class="btn btn-warning btn-sm"
+                  onclick="toggleAvailability(${cam.camera_id}, ${!isAvail})">
+                  ${isAvail ? 'ปิดชั่วคราว' : 'เปิดให้เช่า'}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm"
+                  onclick="deleteCamera(${cam.camera_id}, '${escapeHtml(cam.camera_model)}')">
+                  ลบ
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
 
       stateBox.style.display = 'none';
-      rentalTable.style.display = 'table';
-      recordCountEl.textContent = `ทั้งหมด ${rows.length} รายการ`;
+      cameraTable.style.display = 'table';
     }
 
-    async function loadRentals() {
-      const endpoint = `${baseUrl}/${RENTALS_TABLE}?select=*&order=rental_id.desc`;
-      try {
-        const response = await fetch(endpoint, {
-          headers: { 'apikey': SUPABASE_KEY, 'Accept': 'application/json' }
-        });
-        const rawText = await response.text();
-        let parsedData = null;
-        try { parsedData = rawText ? JSON.parse(rawText) : null; } catch (_) {}
-
-        if (!response.ok) {
-          const serverMsg = parsedData ? JSON.stringify(parsedData, null, 2) : (rawText || response.statusText);
-          showError(
-            `โหลดข้อมูลไม่สำเร็จ (HTTP ${response.status})`,
-            `URL: ${endpoint}\n\n${serverMsg}`,
-            'ตรวจสอบสิทธิ์ SELECT ของตาราง camera_rentals บน Supabase'
-          );
-          rentalTable.style.display = 'none';
-          stateBox.style.display = 'block';
-          stateBox.textContent = 'ไม่สามารถแสดงข้อมูลได้ โปรดดูรายละเอียดในแผง Error ด้านบน';
-          recordCountEl.textContent = 'โหลดไม่สำเร็จ';
-          return;
-        }
-        renderRows(parsedData);
-      } catch (err) {
-        showError('ไม่สามารถเชื่อมต่อ Supabase ได้', `URL: ${endpoint}\n\n${err.message}`, 'ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
-      }
-    }
-
-    async function loadAll() {
-      errorPanel.classList.remove('show');
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = 'กำลังโหลด...';
-      await Promise.all([loadCameraOptions(), loadRentals()]);
-      refreshBtn.disabled = false;
-      refreshBtn.textContent = 'รีเฟรชข้อมูล';
-    }
-
-    rentalForm.addEventListener('submit', async function (e) {
+    addForm.addEventListener('submit', async function (e) {
       e.preventDefault();
-      const start = new Date(rentStartInput.value);
-      const end = new Date(dueDateInput.value);
-      if (end <= start) {
-        showError('วันกำหนดคืนไม่ถูกต้อง', 'วันเวลากำหนดคืนต้องอยู่หลังวันเวลารับกล้องครับ', '');
-        return;
-      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังบันทึก...';
 
-      const { totalRental, deposit } = calculatePricing();
       const payload = {
-        customer_name: document.getElementById('customer-name').value.trim(),
-        customer_phone: document.getElementById('customer-phone').value.trim(),
-        camera_model: cameraSelect.value,
-        rental_price: totalRental,
-        deposit_amount: deposit,
-        payment_status: 'รอชำระ',
-        rent_start_date: rentStartInput.value,
-        due_date: dueDateInput.value,
-        late_fee: 0,
-        rental_status: 'กำลังเช่า'
+        camera_model: document.getElementById('camera-model').value.trim(),
+        daily_price: Number(document.getElementById('daily-price').value),
+        deposit_amount: Number(document.getElementById('deposit-amount').value),
+        is_available: document.getElementById('is-available').value === 'true'
       };
 
-      submitRentalBtn.disabled = true;
-      submitRentalBtn.textContent = 'กำลังบันทึก...';
-
-      const endpoint = `${baseUrl}/${RENTALS_TABLE}`;
       try {
-        const response = await fetch(endpoint, {
+        await apiRequest(CAMERAS_TABLE, {
           method: 'POST',
           headers: {
-            'apikey': SUPABASE_KEY,
             'Content-Type': 'application/json',
-            'Accept': 'application/json',
             'Prefer': 'return=representation'
           },
           body: JSON.stringify(payload)
         });
-        const rawText = await response.text();
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}\n${rawText}`);
-        }
-
-        rentalForm.reset();
-        setDefaultDates();
-        calculatePricing();
-        showSuccess(`บันทึกรายการเช่า "${payload.camera_model}" ของคุณ ${payload.customer_name} เรียบร้อยแล้ว`);
-        await loadRentals();
+        addForm.reset();
+        showSuccess(`เพิ่มรุ่นกล้อง "${payload.camera_model}" เรียบร้อยแล้ว`);
+        await loadCameras();
       } catch (err) {
-        showError('บันทึกรายการเช่าไม่สำเร็จ', `URL: ${endpoint}\n\n${err.message}`, 'ตรวจสอบว่ารัน GRANT INSERT และ GRANT USAGE ON ALL SEQUENCES แล้วหรือยัง');
+        showError('เพิ่มรุ่นกล้องไม่สำเร็จ (ชื่อรุ่นอาจซ้ำหรือยังไม่ได้เปิดสิทธิ์ INSERT)', err.message);
       } finally {
-        submitRentalBtn.disabled = false;
-        submitRentalBtn.textContent = 'บันทึกรายการเช่า';
+        submitBtn.disabled = false;
+        submitBtn.textContent = '+ เพิ่มรุ่นกล้อง';
       }
     });
 
-    cameraSelect.addEventListener('change', calculatePricing);
-    rentStartInput.addEventListener('change', calculatePricing);
-    dueDateInput.addEventListener('change', calculatePricing);
-    refreshBtn.addEventListener('click', loadAll);
+    async function toggleAvailability(cameraId, nextStatus) {
+      try {
+        await apiRequest(`${CAMERAS_TABLE}?camera_id=eq.${cameraId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: JSON.stringify({ is_available: nextStatus })
+        });
+        showSuccess(nextStatus ? 'เปลี่ยนสถานะเป็น "เปิดให้เช่า" แล้ว' : 'เปลี่ยนสถานะเป็น "ปิดชั่วคราว" แล้ว');
+        await loadCameras();
+      } catch (err) {
+        showError('เปลี่ยนสถานะไม่สำเร็จ', err.message);
+      }
+    }
+
+    async function deleteCamera(cameraId, modelName) {
+      if (!confirm(`ต้องการลบรุ่นกล้อง "${modelName}" ออกจากแคตตาล็อกใช่หรือไม่?`)) return;
+      try {
+        await apiRequest(`${CAMERAS_TABLE}?camera_id=eq.${cameraId}`, {
+          method: 'DELETE'
+        });
+        showSuccess(`ลบรุ่นกล้อง "${modelName}" เรียบร้อยแล้ว`);
+        await loadCameras();
+      } catch (err) {
+        showError('ลบรุ่นกล้องไม่สำเร็จ', err.message);
+      }
+    }
+
     document.getElementById('error-close-btn').addEventListener('click', () => errorPanel.classList.remove('show'));
     document.getElementById('success-close-btn').addEventListener('click', () => successPanel.classList.remove('show'));
+    refreshBtn.addEventListener('click', loadCameras);
 
-    setDefaultDates();
-    loadAll();
+    loadCameras();
   </script>
 </body>
 </html>
